@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>九九乘法表挑戰</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    padding: 16px;
+  }
+  .container {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: #4a3f8a;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+  }
+  /* Menu */
+  .menu { display: flex; flex-direction: column; gap: 12px; }
+  .menu button {
+    padding: 16px;
+    font-size: 18px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .menu button:active { transform: scale(0.97); }
+  .btn-practice {
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+    color: #1a5c3a;
+  }
+  .btn-challenge {
+    background: linear-gradient(135deg, #fa709a, #fee140);
+    color: #7a2e3a;
+  }
+  .btn-table {
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+    color: #5a3a7a;
+  }
+  /* Stats bar */
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 16px 0;
+    padding: 12px;
+    background: #f5f3ff;
+    border-radius: 14px;
+  }
+  .stat-item { text-align: center; }
+  .stat-value { font-size: 24px; font-weight: 700; color: #4a3f8a; }
+  .stat-label { font-size: 12px; color: #888; }
+  /* Question area */
+  .question {
+    font-size: 48px;
+    font-weight: 800;
+    color: #4a3f8a;
+    margin: 20px 0 8px;
+    letter-spacing: 2px;
+  }
+  .question .operator { color: #fa709a; }
+  .question .equals { color: #999; }
+  /* Input area */
+  .answer-display {
+    font-size: 42px;
+    font-weight: 700;
+    color: #333;
+    height: 56px;
+    line-height: 56px;
+    margin: 8px 0 16px;
+    border-bottom: 3px solid #ddd;
+    min-width: 100px;
+    display: inline-block;
+  }
+  .answer-display.correct { color: #43e97b; }
+  .answer-display.wrong { color: #fa709a; }
+  /* Numpad */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .numpad button {
+    padding: 18px;
+    font-size: 24px;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    background: #f0eeff;
+    color: #4a3f8a;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.08s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .numpad button:active {
+    transform: scale(0.93);
+    background: #d8d4f0;
+  }
+  .numpad .btn-del {
+    background: #ffe0e6;
+    color: #d9534f;
+  }
+  .numpad .btn-submit {
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+    color: #1a5c3a;
+  }
+  /* Feedback */
+  .feedback {
+    font-size: 20px;
+    font-weight: 600;
+    height: 32px;
+    line-height: 32px;
+    margin-top: 8px;
+  }
+  .feedback.correct { color: #43e97b; }
+  .feedback.wrong { color: #fa709a; }
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    margin: 16px 0 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #43e97b, #38f9d7);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  /* Timer */
+  .timer {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fa709a;
+    margin-bottom: 4px;
+  }
+  /* Result */
+  .result-icon { font-size: 64px; margin: 12px 0; }
+  .result-score { font-size: 36px; font-weight: 800; color: #4a3f8a; }
+  .result-detail { font-size: 16px; color: #666; margin: 8px 0 20px; }
+  .btn-back {
+    padding: 14px 32px;
+    font-size: 18px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-back:active { transform: scale(0.97); }
+  /* Table view */
+  .table-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    margin: 16px 0;
+    font-size: 12px;
+  }
+  .table-cell {
+    background: #f5f3ff;
+    border-radius: 6px;
+    padding: 6px 2px;
+    font-weight: 500;
+    color: #4a3f8a;
+    line-height: 1.3;
+  }
+  .table-header {
+    background: #4a3f8a;
+    color: white;
+    font-weight: 700;
+  }
+  /* Difficulty selector */
+  .difficulty {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .difficulty button {
+    padding: 8px 16px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #666;
+  }
+  .difficulty button.active {
+    border-color: #4a3f8a;
+    background: #4a3f8a;
+    color: white;
+  }
+  .difficulty button:active { transform: scale(0.95); }
+  /* Hidden */
+  .hidden { display: none !important; }
+  /* Combo */
+  .combo {
+    font-size: 14px;
+    color: #fa709a;
+    font-weight: 700;
+    height: 20px;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- MENU SCREEN -->
+  <div id="screen-menu">
+    <h1>🧮 九九乘法表</h1>
+    <p class="subtitle">挑戰你的心算速度！</p>
+    <div class="menu">
+      <button class="btn-practice" onclick="startPractice()">📝 練習模式</button>
+      <button class="btn-challenge" onclick="showChallenge()">⚡ 限時挑戰</button>
+      <button class="btn-table" onclick="showTable()">📊 乘法表</button>
+    </div>
+  </div>
+
+  <!-- DIFFICULTY SCREEN -->
+  <div id="screen-difficulty" class="hidden">
+    <h1>⚡ 限時挑戰</h1>
+    <p class="subtitle">選擇難度</p>
+    <div class="difficulty">
+      <button onclick="startChallenge(60)" id="diff-easy">簡單 60秒</button>
+      <button onclick="startChallenge(30)" id="diff-normal">普通 30秒</button>
+      <button onclick="startChallenge(15)" id="diff-hard">困難 15秒</button>
+    </div>
+    <button class="btn-back" onclick="goMenu()">← 返回</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="screen-game" class="hidden">
+    <div class="timer hidden" id="timer">⏱ 30</div>
+    <div class="combo" id="combo"></div>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="stat-correct">0</div>
+        <div class="stat-label">答對</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-wrong">0</div>
+        <div class="stat-label">答錯</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">題目</div>
+      </div>
+    </div>
+    <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question" id="question">
+      <span id="q-a">2</span>
+      <span class="operator">×</span>
+      <span id="q-b">3</span>
+      <span class="equals">=</span>
+    </div>
+    <div class="answer-display" id="answer-display">&nbsp;</div>
+    <div class="feedback" id="feedback">&nbsp;</div>
+    <div class="numpad">
+      <button onclick="inputNum(1)">1</button>
+      <button onclick="inputNum(2)">2</button>
+      <button onclick="inputNum(3)">3</button>
+      <button onclick="inputNum(4)">4</button>
+      <button onclick="inputNum(5)">5</button>
+      <button onclick="inputNum(6)">6</button>
+      <button onclick="inputNum(7)">7</button>
+      <button onclick="inputNum(8)">8</button>
+      <button onclick="inputNum(9)">9</button>
+      <button class="btn-del" onclick="inputDel()">⌫</button>
+      <button onclick="inputNum(0)">0</button>
+      <button class="btn-submit" onclick="submitAnswer()">OK</button>
+    </div>
+    <button class="btn-back" style="margin-top:16px;font-size:14px;padding:10px 24px;" onclick="endGame()">結束</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result" class="hidden">
+    <div class="result-icon" id="result-icon">🎉</div>
+    <div class="result-score" id="result-score">10 / 10</div>
+    <div class="result-detail" id="result-detail"></div>
+    <button class="btn-back" onclick="goMenu()">🏠 回主選單</button>
+  </div>
+
+  <!-- TABLE SCREEN -->
+  <div id="screen-table" class="hidden">
+    <h1>📊 九九乘法表</h1>
+    <div class="table-grid" id="table-grid"></div>
+    <button class="btn-back" onclick="goMenu()">← 返回</button>
+  </div>
+</div>
+
+<script>
+const screens = ['screen-menu','screen-difficulty','screen-game','screen-result','screen-table'];
+function showScreen(id) {
+  screens.forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+let mode = 'practice'; // practice | challenge
+let a = 2, b = 3, answer = '';
+let correct = 0, wrong = 0, total = 0, combo = 0, maxCombo = 0;
+let timeLeft = 0, timerId = null;
+let practiceQuestions = [];
+let practiceIndex = 0;
+const PRACTICE_COUNT = 20;
+
+function generateQuestion() {
+  a = Math.floor(Math.random() * 9) + 1;
+  b = Math.floor(Math.random() * 9) + 1;
+  document.getElementById('q-a').textContent = a;
+  document.getElementById('q-b').textContent = b;
+  answer = '';
+  document.getElementById('answer-display').textContent = '\u00A0';
+  document.getElementById('answer-display').className = 'answer-display';
+  document.getElementById('feedback').innerHTML = '&nbsp;';
+  document.getElementById('feedback').className = 'feedback';
+}
+
+function generatePracticeSet() {
+  practiceQuestions = [];
+  for (let i = 0; i < PRACTICE_COUNT; i++) {
+    practiceQuestions.push({
+      a: Math.floor(Math.random() * 9) + 1,
+      b: Math.floor(Math.random() * 9) + 1
+    });
+  }
+  practiceIndex = 0;
+}
+
+function loadPracticeQuestion() {
+  if (practiceIndex >= PRACTICE_COUNT) {
+    showResult();
+    return;
+  }
+  const q = practiceQuestions[practiceIndex];
+  a = q.a; b = q.b;
+  document.getElementById('q-a').textContent = a;
+  document.getElementById('q-b').textContent = b;
+  answer = '';
+  document.getElementById('answer-display').textContent = '\u00A0';
+  document.getElementById('answer-display').className = 'answer-display';
+  document.getElementById('feedback').innerHTML = '&nbsp;';
+  document.getElementById('feedback').className = 'feedback';
+  updateProgress();
+}
+
+function updateStats() {
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-total').textContent = total;
+}
+
+function updateProgress() {
+  const bar = document.getElementById('progress-bar');
+  const fill = document.getElementById('progress-fill');
+  if (mode === 'practice') {
+    bar.classList.remove('hidden');
+    fill.style.width = ((practiceIndex / PRACTICE_COUNT) * 100) + '%';
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function updateCombo() {
+  const el = document.getElementById('combo');
+  if (combo >= 3) {
+    el.textContent = '🔥 連續 ' + combo + ' 題！';
+  } else {
+    el.textContent = '';
+  }
+}
+
+function startPractice() {
+  mode = 'practice';
+  correct = 0; wrong = 0; total = 0; combo = 0; maxCombo = 0;
+  updateStats();
+  generatePracticeSet();
+  document.getElementById('timer').classList.add('hidden');
+  showScreen('screen-game');
+  loadPracticeQuestion();
+}
+
+function showChallenge() {
+  showScreen('screen-difficulty');
+}
+
+function startChallenge(seconds) {
+  mode = 'challenge';
+  correct = 0; wrong = 0; total = 0; combo = 0; maxCombo = 0;
+  timeLeft = seconds;
+  updateStats();
+  document.getElementById('timer').classList.remove('hidden');
+  document.getElementById('timer').textContent = '⏱ ' + timeLeft;
+  document.getElementById('progress-bar').classList.add('hidden');
+  showScreen('screen-game');
+  generateQuestion();
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = '⏱ ' + timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      timerId = null;
+      showResult();
+    }
+  }, 1000);
+}
+
+function inputNum(n) {
+  if (answer.length >= 2) return;
+  answer += n;
+  document.getElementById('answer-display').textContent = answer;
+  // Auto-submit for 2-digit answers
+  if (answer.length === 2) {
+    setTimeout(() => submitAnswer(), 150);
+  }
+}
+
+function inputDel() {
+  answer = answer.slice(0, -1);
+  document.getElementById('answer-display').textContent = answer || '\u00A0';
+}
+
+function submitAnswer() {
+  if (answer === '') return;
+  const correctAnswer = a * b;
+  const userAnswer = parseInt(answer);
+  total++;
+
+  const fb = document.getElementById('feedback');
+  const ad = document.getElementById('answer-display');
+
+  if (userAnswer === correctAnswer) {
+    correct++;
+    combo++;
+    if (combo > maxCombo) maxCombo = combo;
+    fb.textContent = getRightMessage();
+    fb.className = 'feedback correct';
+    ad.className = 'answer-display correct';
+  } else {
+    wrong++;
+    combo = 0;
+    fb.textContent = '✗ 答案是 ' + correctAnswer;
+    fb.className = 'feedback wrong';
+    ad.className = 'answer-display wrong';
+  }
+
+  updateStats();
+  updateCombo();
+
+  setTimeout(() => {
+    if (mode === 'practice') {
+      practiceIndex++;
+      loadPracticeQuestion();
+    } else {
+      if (timeLeft > 0) generateQuestion();
+    }
+  }, 600);
+}
+
+function getRightMessage() {
+  const msgs = ['✓ 正確！', '✓ 太棒了！', '✓ 厲害！', '✓ 答對了！', '✓ 很好！'];
+  return msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+function showResult() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  let icon = '🎉';
+  let detail = '';
+  if (pct === 100) { icon = '🏆'; detail = '滿分！你是九九乘法大師！'; }
+  else if (pct >= 80) { icon = '🌟'; detail = '表現優秀，繼續加油！'; }
+  else if (pct >= 60) { icon = '💪'; detail = '還不錯，再多練習！'; }
+  else { icon = '📖'; detail = '多看看乘法表，下次會更好！'; }
+
+  if (maxCombo >= 5) detail += '\n最高連續答對 ' + maxCombo + ' 題！';
+  if (mode === 'challenge') detail += '\n平均每題 ' + (total > 0 ? ((mode === 'challenge' ? [60,30,15].find(t => true) : PRACTICE_COUNT) / total).toFixed(1) : '-') + ' 秒';
+
+  document.getElementById('result-icon').textContent = icon;
+  document.getElementById('result-score').textContent = correct + ' / ' + total;
+  document.getElementById('result-detail').textContent = detail;
+  showScreen('screen-result');
+}
+
+function endGame() {
+  showResult();
+}
+
+function goMenu() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  showScreen('screen-menu');
+}
+
+function showTable() {
+  const grid = document.getElementById('table-grid');
+  grid.innerHTML = '';
+  // Header row
+  const corner = document.createElement('div');
+  corner.className = 'table-cell table-header';
+  corner.textContent = '×';
+  grid.innerHTML = '';
+  // Rebuild grid as 10x10 (header + 9 rows)
+  grid.style.gridTemplateColumns = 'repeat(10, 1fr)';
+  // Corner
+  addCell(grid, '×', true);
+  for (let j = 1; j <= 9; j++) addCell(grid, j, true);
+  for (let i = 1; i <= 9; i++) {
+    addCell(grid, i, true);
+    for (let j = 1; j <= 9; j++) {
+      addCell(grid, i * j, false);
+    }
+  }
+  showScreen('screen-table');
+}
+
+function addCell(grid, text, isHeader) {
+  const d = document.createElement('div');
+  d.className = 'table-cell' + (isHeader ? ' table-header' : '');
+  d.textContent = text;
+  grid.appendChild(d);
+}
+</script>
+
+</body>
+</html>
